@@ -1,5 +1,7 @@
 # 🎄 Pixel Pine: cây thông Noel voxel 3D
 
+**Xem trực tiếp:** https://quangnx2503.github.io/pixel-noel-tree/
+
 Cây thông Noel 3D làm từ các khối voxel, phong cách pixel retro. Bạn có thể xoay cây bằng chuột, treo đồ trang trí, đổi màu đèn và màu cây. Trang chỉ gồm HTML, CSS và JavaScript (Three.js tải từ CDN), không cần build, nên deploy thẳng lên GitHub Pages được.
 
 ## Tính năng
@@ -58,7 +60,7 @@ git init
 git add .
 git commit -m "Pixel Pine: cây thông Noel voxel 3D"
 git branch -M main
-git remote add origin https://github.com/<tên-bạn>/pixel-pine.git
+git remote add origin https://github.com/<tên-bạn>/pixel-noel-tree.git
 git push -u origin main
 ```
 
@@ -67,17 +69,17 @@ Tiếp theo, trên GitHub vào **Settings → Pages**, phần **Build and deploy
 - **Source**: *Deploy from a branch*
 - **Branch**: `main`, thư mục `/ (root)`, rồi bấm **Save**
 
-Sau khoảng 1 phút trang sẽ chạy ở `https://<tên-bạn>.github.io/pixel-pine/`.
+Sau khoảng 1 phút trang sẽ chạy ở `https://<tên-bạn>.github.io/pixel-noel-tree/`.
 
 Các đường dẫn trong dự án đều là đường dẫn tương đối, nên chạy được cả khi trang nằm trong thư mục con. File `.nojekyll` báo cho GitHub phục vụ file nguyên trạng, không xử lý qua Jekyll.
 
 ## Đưa lên Vercel (dùng được với repo private, miễn phí)
 
 1. Vào [vercel.com](https://vercel.com), đăng nhập bằng tài khoản GitHub.
-2. Chọn **Add New… → Project**, rồi bấm **Import** repo `pixel-pine`. Nếu không thấy repo trong danh sách, bấm **Adjust GitHub App Permissions** để cấp quyền cho Vercel đọc repo đó.
+2. Chọn **Add New… → Project**, rồi bấm **Import** repo `pixel-noel-tree`. Nếu không thấy repo trong danh sách, bấm **Adjust GitHub App Permissions** để cấp quyền cho Vercel đọc repo đó.
 3. **Framework Preset**: *Other*. Để trống Build Command và Output Directory, rồi bấm **Deploy**.
 
-Bạn sẽ nhận được link dạng `https://pixel-pine-xxx.vercel.app`. Từ đó, mỗi lần `git push` lên nhánh `main`, Vercel tự deploy lại.
+Bạn sẽ nhận được link dạng `https://pixel-noel-tree-xxx.vercel.app`. Từ đó, mỗi lần `git push` lên nhánh `main`, Vercel tự deploy lại.
 
 > GitHub Pages chỉ chạy miễn phí với repo **public**. Repo private cần gói GitHub Pro, nên với repo private hãy dùng Vercel (hoặc Netlify, Cloudflare Pages).
 
