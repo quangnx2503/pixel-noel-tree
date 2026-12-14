@@ -277,6 +277,8 @@ topperGroup.add(topperLight);
 let topperMesh = null;
 let topperSpin = 0;
 let topperHover = false;
+let nameHover = false;
+let namePulse = 0;
 
 function buildTopper() {
   if (topperMesh) {
@@ -300,6 +302,84 @@ function buildTopper() {
   topperLight.color.set(def.color);
   topperGroup.add(topperMesh);
 }
+
+// =====================================================================
+// Bảng tên "Lig" treo trước cây
+// =====================================================================
+const NAME_TEXT = 'Lig';
+const NAME_FONT = {
+  L: ['#..', '#..', '#..', '#..', '###'],
+  I: ['###', '.#.', '.#.', '.#.', '###'],
+  G: ['.###', '#...', '#.##', '#..#', '.###'],
+};
+const nameBlockers = []; // vùng không cho đặt đồ trang trí đè lên bảng
+
+const nameTag = (() => {
+  const group = new THREE.Group();
+  const PX = 0.22;
+  const glyphs = [...NAME_TEXT.toUpperCase()].map((ch) => NAME_FONT[ch]).filter(Boolean);
+  const cols = glyphs.reduce((s, g) => s + g[0].length, 0) + glyphs.length - 1;
+  const textW = cols * PX;
+  const boardW = textW + 0.9;
+  const boardH = 5 * PX + 0.7;
+
+  // Ván gỗ + viền tối
+  const wood = new THREE.MeshStandardMaterial({ map: barkTexture(), color: '#a0683a', roughness: 0.9 });
+  const frame = new THREE.MeshStandardMaterial({ color: '#4a2c14', roughness: 0.9 });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(boardW, boardH, 0.2), wood);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(boardW + 0.24, boardH + 0.24, 0.14), frame);
+  back.position.z = -0.06;
+  group.add(back, board);
+
+  // Dây treo
+  for (const sx of [-1, 1]) {
+    const rope = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.08), frame);
+    rope.position.set(sx * (boardW / 2 - 0.35), boardH / 2 + 0.35, -0.05);
+    group.add(rope);
+  }
+
+  // Chữ phát sáng
+  const letterMat = new THREE.MeshStandardMaterial({ color: '#ffd23f', emissive: '#ffb627', emissiveIntensity: 1.6, roughness: 0.4 });
+  const cubes = [];
+  let cx = 0;
+  for (const g of glyphs) {
+    g.forEach((row, ri) => [...row].forEach((ch, ci) => {
+      if (ch === '#') cubes.push([(cx + ci) * PX - textW / 2 + PX / 2, (2 - ri) * PX]);
+    }));
+    cx += g[0].length + 1;
+  }
+  const letters = new THREE.InstancedMesh(new THREE.BoxGeometry(PX, PX, 0.12), letterMat, cubes.length);
+  const m = new THREE.Matrix4();
+  cubes.forEach(([x, y], i) => letters.setMatrixAt(i, m.makeTranslation(x, y, 0.13)));
+  letters.frustumCulled = false;
+  group.add(letters);
+
+  group.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.userData.kind = 'nametag';
+    }
+  });
+
+  // Đặt bảng sát mặt trước (+z) của tầng tán dưới cùng
+  const y = 7;
+  let front = 0;
+  for (let x = -2; x <= 2; x++) {
+    for (let yy = y - 1; yy <= y + 1; yy++) {
+      for (let z = 12; z >= 0; z--) {
+        if (world.mainMap.has(cellKey(x, yy, z))) { front = Math.max(front, z); break; }
+      }
+    }
+  }
+  group.position.set(0, y, front + 0.62);
+  treeGroup.add(group);
+
+  nameBlockers.push(new THREE.Box3(
+    new THREE.Vector3(-boardW / 2 - 0.6, y - boardH / 2 - 0.6, front),
+    new THREE.Vector3(boardW / 2 + 0.6, y + boardH / 2 + 1.0, front + 2.2),
+  ));
+  return { group, letterMat };
+})();
 
 // =====================================================================
 // Đồ trang trí
@@ -477,6 +557,10 @@ function checkSlot(d) {
         return { ...d, valid: false, reason: 'Quá sát hộp quà khác' };
       }
     }
+  }
+  if (d.host === 'main') {
+    const at = basePos(d);
+    if (nameBlockers.some((b) => b.containsPoint(at))) return { ...d, valid: false, reason: 'Chỗ này dành cho bảng tên' };
   }
   return { ...d, valid: true };
 }
@@ -814,6 +898,8 @@ function updateDecos(dt, t) {
   topperSpin *= Math.pow(0.15, dt);
   topperGroup.rotation.y += dt * (reducedMotion ? 0.2 : 0.6 + topperSpin);
   topperMat.emissiveIntensity = 1.25 * (topperHover ? 1.5 : 1) * (0.9 + 0.1 * Math.sin(t * 3));
+  namePulse = Math.max(0, namePulse - dt * 0.8);
+  nameTag.letterMat.emissiveIntensity = (1.6 + 0.35 * Math.sin(t * 2.2)) * (nameHover ? 1.4 : 1) + namePulse * 3;
 
   shake.amp *= Math.pow(0.02, dt);
   treeGroup.rotation.x = Math.sin(t * 16) * shake.amp * Math.cos(shake.dir);
@@ -831,7 +917,7 @@ let pointerDown = null;
 let dragging = false;
 let hovered = null;
 
-const pickables = [mainDecoGroup, staticDecoGroup, topperGroup, mainLeaves, miniLeaves, mainTrunk, miniTrunk, terrain];
+const pickables = [mainDecoGroup, staticDecoGroup, topperGroup, nameTag.group, mainLeaves, miniLeaves, mainTrunk, miniTrunk, terrain];
 
 function pick() {
   raycaster.setFromCamera(pointer, camera);
@@ -916,6 +1002,7 @@ function updateHover() {
   let cursor = 'grab';
   let hov = null;
   topperHover = false;
+  nameHover = false;
   ghost.visible = false;
 
   if (settings.tool === 'view') {
@@ -931,6 +1018,10 @@ function updateHover() {
     } else if (p?.kind === 'leaf') {
       tip = p.mesh.userData.host === 'main' ? 'Cành thông · click để rung cây' : 'Cây nhỏ · click để rũ tuyết';
       cursor = 'pointer';
+    } else if (p?.kind === 'nametag') {
+      tip = "Noel tree's Lig ✦";
+      cursor = 'pointer';
+      nameHover = true;
     }
   } else if (settings.tool === 'place') {
     const pl = placementFor(p);
@@ -1000,6 +1091,12 @@ function interact(p) {
         break;
     }
     save();
+  } else if (p.kind === 'nametag') {
+    const at = nameTag.group.getWorldPosition(new THREE.Vector3());
+    at.z += 0.4;
+    burst(at, { count: 80, colors: ['#ffd23f', '#ffb627', '#ffffff', '#ff4d6d'], speed: 6, up: 3, gravity: 7, life: 1.5, size: 0.17 });
+    namePulse = 1;
+    sfx.sparkle();
   } else if (p.kind === 'topper') {
     waveStart = clock.elapsedTime;
     topperSpin = 9;
