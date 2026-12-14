@@ -12,6 +12,7 @@ import {
 } from './config.js';
 import { buildWorld, cellKey, mulberry32 } from './world.js';
 import { Sfx } from './sfx.js';
+import { Music } from './music.js';
 import { initUI } from './ui.js';
 
 const STORE_KEY = 'pixel-pine:v1';
@@ -29,6 +30,17 @@ if (!saved && reducedMotion) {
 
 const sfx = new Sfx();
 sfx.enabled = settings.sound;
+const music = new Music();
+
+// Trình duyệt chỉ cho phát âm thanh sau thao tác đầu tiên của người dùng.
+const startMusicOnGesture = () => {
+  if (settings.music) music.start();
+  window.removeEventListener('pointerdown', startMusicOnGesture);
+  window.removeEventListener('keydown', startMusicOnGesture);
+};
+window.addEventListener('pointerdown', startMusicOnGesture);
+window.addEventListener('keydown', startMusicOnGesture);
+document.addEventListener('visibilitychange', () => (document.hidden ? music.suspend() : music.resume()));
 
 // =====================================================================
 // Renderer, camera, post-processing
@@ -1249,6 +1261,10 @@ function applySetting(key) {
     case 'autoRotate':
       controls.autoRotate = settings.autoRotate;
       break;
+    case 'music':
+      if (settings.music) music.start();
+      else music.stop();
+      break;
     case 'sound':
       sfx.enabled = settings.sound;
       break;
@@ -1292,7 +1308,7 @@ function reset() {
   clearDecorations();
   nextId = 1;
   populate(defaultDecorations());
-  ['theme', 'lightPalette', 'topper', 'snow', 'autoRotate', 'sound', 'pixel', 'glow', 'tool'].forEach(applySetting);
+  ['theme', 'lightPalette', 'topper', 'snow', 'autoRotate', 'sound', 'music', 'pixel', 'glow', 'tool'].forEach(applySetting);
   ui.sync();
   afterChange();
   ui.toast('Đã khôi phục cây mặc định');
@@ -1309,6 +1325,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'escape') setSetting('tool', 'view');
   else if (k === 'r') setSetting('autoRotate', !settings.autoRotate);
   else if (k === 's') setSetting('snow', !settings.snow);
+  else if (k === 'm') setSetting('music', !settings.music);
   else if (k === 'p') screenshot();
   else return;
   e.preventDefault();
@@ -1334,6 +1351,7 @@ applyPixel();
 
 const savedDecos = Array.isArray(saved?.decorations) ? saved.decorations.filter((d) => d && ITEMS[d.type] && Array.isArray(d.cell) && Array.isArray(d.n)) : null;
 populate(savedDecos?.length ? savedDecos : defaultDecorations());
+if (settings.music) setTimeout(() => ui.toast('♪ Click vào trang để phát nhạc nền'), 1500);
 afterChange();
 
 const clock = new THREE.Clock();

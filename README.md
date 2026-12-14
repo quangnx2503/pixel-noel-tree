@@ -23,7 +23,7 @@ Cây thông Noel 3D làm từ các khối voxel, phong cách pixel retro. Bạn 
   - 6 màu cây: Thông xanh, Băng giá, Hoàng kim, Anh đào, Tím đêm, Bạc tuyết.
   - 4 kiểu đỉnh cây: Ngôi sao, Trái tim, Bông tuyết, Kim cương.
 - **Chế độ pixel**: Nét / Retro / 8-bit. Hai chế độ sau render ở độ phân giải thấp rồi phóng to giữ cạnh vuông, riêng 8-bit có thêm hiệu ứng vạch quét màn hình CRT.
-- **Âm thanh 8-bit** tạo bằng WebAudio, không cần file âm thanh.
+- **Nhạc nền Jingle Bells 8-bit** (bản nhạc thuộc phạm vi công cộng) cùng **hiệu ứng âm thanh 8-bit**, đều tạo bằng WebAudio, không cần file âm thanh. Nhạc bắt đầu sau lần click đầu tiên (trình duyệt không cho tự phát âm thanh).
 - **Chụp ảnh PNG**, và **tự lưu** cách trang trí cùng các cài đặt vào trình duyệt (localStorage).
 - Dùng được trên điện thoại. Tôn trọng tùy chọn `prefers-reduced-motion` (giảm chuyển động).
 
@@ -35,6 +35,7 @@ Cây thông Noel 3D làm từ các khối voxel, phong cách pixel retro. Bạn 
 | `Esc` | Về công cụ Xem |
 | `R` | Bật/tắt tự xoay |
 | `S` | Bật/tắt tuyết rơi |
+| `M` | Bật/tắt nhạc nền |
 | `P` | Chụp ảnh |
 
 ## Chạy trên máy
@@ -94,7 +95,8 @@ noel_tree/
     ├── world.js      # Sinh voxel: cây, cây nhỏ, đảo tuyết (có seed)
     ├── config.js     # Bảng màu, đồ vật, đỉnh cây, icon pixel, cài đặt mặc định
     ├── ui.js         # Dựng và đồng bộ bảng điều khiển
-    └── sfx.js        # Âm thanh 8-bit
+    ├── sfx.js        # Hiệu ứng âm thanh 8-bit
+    └── music.js      # Nhạc nền Jingle Bells 8-bit
 ```
 
 ## Tùy biến nhanh

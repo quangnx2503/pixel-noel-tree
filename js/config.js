@@ -143,6 +143,7 @@ export const DEFAULT_SETTINGS = {
   snow: true,
   autoRotate: true,
   sound: true,
+  music: true,
   pixel: 'sharp',
   glow: 0.85,
 };
