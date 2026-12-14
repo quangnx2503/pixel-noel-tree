@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pixel Pine · Cây thông Noel voxel 3D</title>
+  <meta name="description" content="Cây thông Noel voxel 3D phong cách pixel retro: xoay bằng chuột, treo đồ trang trí, đổi màu đèn và cây.">
+  <meta name="theme-color" content="#070a1f">
+  <meta property="og:title" content="Pixel Pine · Cây thông Noel voxel 3D">
+  <meta property="og:description" content="Xoay, trang trí và thắp đèn cho cây thông Noel pixel 3D ngay trên trình duyệt.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect x='3' y='0' width='2' height='1' fill='%23ffd23f'/%3E%3Crect x='2' y='1' width='4' height='2' fill='%232e8c42'/%3E%3Crect x='1' y='3' width='6' height='2' fill='%232e8c42'/%3E%3Crect x='0' y='5' width='8' height='1' fill='%231c6431'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23ff3b3b'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%233bc6ff'/%3E%3Crect x='3' y='6' width='2' height='2' fill='%235e3a1c'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body data-tool="view">
+  <canvas id="scene" aria-label="Cây thông Noel voxel 3D, kéo để xoay"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 8 8" width="40" height="40" shape-rendering="crispEdges">
+        <rect x="3" y="0" width="2" height="1" fill="#ffd23f"/>
+        <rect x="2" y="1" width="4" height="2" fill="#2e8c42"/>
+        <rect x="1" y="3" width="6" height="2" fill="#2e8c42"/>
+        <rect x="0" y="5" width="8" height="1" fill="#1c6431"/>
+        <rect x="2" y="2" width="1" height="1" fill="#ff3b3b"/>
+        <rect x="5" y="4" width="1" height="1" fill="#3bc6ff"/>
+        <rect x="3" y="6" width="2" height="2" fill="#5e3a1c"/>
+      </svg>
+    </div>
+    <div>
+      <h1>PIXEL PINE</h1>
+      <p>Cây thông Noel voxel 3D · Giáng sinh 2026</p>
+    </div>
+  </header>
+
+  <button class="panel-toggle" id="panelToggle" aria-controls="panel" aria-expanded="true" title="Bảng điều khiển">
+    <span></span><span></span><span></span>
+  </button>
+
+  <aside class="panel" id="panel" aria-label="Bảng điều khiển">
+    <section>
+      <h2>Công cụ</h2>
+      <div class="seg" data-group="tool" role="group" aria-label="Công cụ">
+        <button data-value="view">Xem <kbd>1</kbd></button>
+        <button data-value="place">Đặt đồ <kbd>2</kbd></button>
+        <button data-value="erase">Gỡ <kbd>3</kbd></button>
+      </div>
+      <div id="placeOptions" class="sub" hidden>
+        <div class="items" id="itemGroup" data-group="item" role="group" aria-label="Đồ trang trí"></div>
+        <div class="swatches" id="colorGroup" data-group="color" role="group" aria-label="Màu đồ trang trí"></div>
+        <p class="note" id="lightNote" hidden>Bóng đèn lấy màu theo bảng màu ở mục <b>Đèn</b>.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Màu cây</h2>
+      <div class="themes" id="themeGroup" data-group="theme" role="group" aria-label="Màu cây"></div>
+      <label class="switch"><input type="checkbox" data-setting="snowCaps"><span class="track"></span>Tuyết phủ cành</label>
+    </section>
+
+    <section>
+      <h2>Đèn</h2>
+      <div class="seg" id="lightModeGroup" data-group="lightMode" role="group" aria-label="Kiểu nháy"></div>
+      <div class="chips" id="paletteGroup" data-group="lightPalette" role="group" aria-label="Bảng màu đèn"></div>
+      <label class="range">
+        <span>Độ sáng</span>
+        <input type="range" min="0.2" max="2" step="0.05" data-setting="brightness">
+        <output data-for="brightness"></output>
+      </label>
+    </section>
+
+    <section>
+      <h2>Đỉnh cây</h2>
+      <div class="items items-4" id="topperGroup" data-group="topper" role="group" aria-label="Đỉnh cây"></div>
+    </section>
+
+    <section>
+      <h2>Khung cảnh</h2>
+      <label class="switch"><input type="checkbox" data-setting="snow"><span class="track"></span>Tuyết rơi <kbd>S</kbd></label>
+      <label class="switch"><input type="checkbox" data-setting="autoRotate"><span class="track"></span>Tự xoay <kbd>R</kbd></label>
+      <label class="switch"><input type="checkbox" data-setting="sound"><span class="track"></span>Âm thanh 8-bit</label>
+      <div class="row">
+        <span class="label">Độ phân giải</span>
+        <div class="seg seg-sm" id="pixelGroup" data-group="pixel" role="group" aria-label="Độ phân giải"></div>
+      </div>
+      <label class="range">
+        <span>Quầng sáng</span>
+        <input type="range" min="0" max="2" step="0.05" data-setting="glow">
+        <output data-for="glow"></output>
+      </label>
+    </section>
+
+    <section class="actions">
+      <button class="btn btn-primary" id="btnShot">Chụp ảnh <kbd>P</kbd></button>
+      <button class="btn" id="btnReset">Đặt lại</button>
+    </section>
+
+    <footer class="stats" id="stats" aria-live="polite"></footer>
+  </aside>
+
+  <div class="hint" id="hint" role="status"></div>
+  <div class="tooltip" id="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="loader" id="loader">
+    <div class="loader-blocks"><i></i><i></i><i></i></div>
+    <p id="loaderText">ĐANG DỰNG CÂY…</p>
+  </div>
+
+  <noscript><p class="noscript">Trang này cần JavaScript để hiển thị cây thông 3D.</p></noscript>
+
+  <script>
+    // Báo lỗi thân thiện nếu không tải được thư viện 3D (mất mạng, chặn CDN, mở bằng file://).
+    setTimeout(function () {
+      var t = document.getElementById('loaderText');
+      if (!t) return;
+      t.innerHTML = location.protocol === 'file:'
+        ? 'HÃY CHẠY QUA MÁY CHỦ WEB<br><small>Ví dụ: npx serve . hoặc GitHub Pages</small>'
+        : 'KHÔNG TẢI ĐƯỢC THƯ VIỆN 3D<br><small>Kiểm tra kết nối mạng rồi tải lại trang</small>';
+    }, 10000);
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
